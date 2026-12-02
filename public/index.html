@@ -443,7 +443,8 @@ const GESTORES = ["ingredydamiani@gmail.com"];
       let u = await new Promise(r => { const off = auth.onAuthStateChanged(x => { off(); r(x); }); });
       if (u && u.isAnonymous) { try { await auth.signOut(); } catch(e){} u = null; }
       if (!u) u = await telaLogin();
-      const gestor = flagGestor || GESTORES.includes(String(u.email||"").toLowerCase());
+      const gestorEmail = GESTORES.includes(String(u.email||"").toLowerCase()); window.__gestorEmail = gestorEmail;
+      const gestor = flagGestor || gestorEmail;
       const b = document.getElementById("btnPainel"); if (b && gestor) b.hidden = false;
       const sair = document.getElementById("btnSair");
       if (sair) { sair.hidden = false; sair.title = "Sair de " + (u.email||""); sair.onclick = async () => { if (confirm("Sair da conta " + (u.email||"") + "?")) { await auth.signOut(); location.reload(); } }; }
@@ -2658,7 +2659,7 @@ async function telaSenha(){
     }
   };
 }
-$("#btnPainel").onclick=()=> estado.tela==="painel" ? telaInicio() : (painelLiberado ? telaPainel() : telaSenha());
+$("#btnPainel").onclick=()=> estado.tela==="painel" ? telaInicio() : ((painelLiberado || window.__gestorEmail) ? (painelLiberado=true, telaPainel()) : telaSenha());
 
 telaInicio();
 conectar();
