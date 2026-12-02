@@ -2023,7 +2023,7 @@ function telaInicio(){
   const feitos = prontos.filter(concluido).length;
   const selos = prontos.filter(m=>notas[m.id]?.gabaritou).length;
   const trofeus = NIVEIS.filter((nv,i)=>nivelCompleto(i)).length;
-  const totalPts = prontos.reduce((t,m)=>t+(notas[m.id]?.melhor?.pontos||0),0);
+  const totalPts = prontos.reduce((t,m)=>t+(notas[m.id]?.melhor?.acertos||0)*PTS_ACERTO,0);
   palco.innerHTML = `
   <section class="tela">
     <div class="ceu-estrelas" aria-hidden="true">
@@ -2046,10 +2046,15 @@ function telaInicio(){
       <label class="chip" for="apelido" style="display:block;margin-top:14px">Seu nome no ranking</label>
       <input class="apelido" id="apelido" maxlength="40" placeholder="Ex.: Renato Albres" value="${esc(ap||meuNome)}">
     </div>
-    <button class="cta" id="btnRankGeral">🏆 Ranking geral do time</button>
+    <div class="cartao" id="rankHome" style="display:grid;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="kicker" style="color:var(--ambar2)">🏆 Ranking geral</div><span class="chip meu" style="letter-spacing:.04em;text-transform:none"></span></div>
+      <div class="rank"><div class="vazio">Carregando…</div></div>
+      <button class="cta sec" id="btnRankGeral" style="padding:12px 18px;font-size:15px">Ver ranking completo</button>
+    </div>
     <div class="niveis">${NIVEIS.map((nv,i)=>cartaoNivel(nv,i)).join("")}</div>
   </section>`;
   $("#btnRankGeral").onclick = telaRankingGeral;
+  miniRank("#rankHome",5);
   const pegaNome = () => { const a = $("#apelido"); const v=a.value.trim(); if(!v){ a.focus(); a.placeholder="Digite seu nome para começar"; a.scrollIntoView({behavior:"smooth",block:"center"}); return false; } estado.apelido=v; return true; };
   palco.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{ if (pegaNome()) telaModulo(achaModulo(b.dataset.mod)); });
 }
@@ -2097,7 +2102,7 @@ function telaModulo(m){
         <span class="st">${aulaOk?(melhor?"Jogar de novo":"Jogar"):"Libera após a aula"}</span></button>
     </div>
     <div class="cartao" id="miniRank" style="display:grid;gap:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="kicker" style="color:var(--ambar2)">Top 3 do time</div><span class="chip meu" style="letter-spacing:.04em;text-transform:none"></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="kicker" style="color:var(--ambar2)">Top 3 · ranking geral</div><span class="chip meu" style="letter-spacing:.04em;text-transform:none"></span></div>
       <div class="rank"><div class="vazio">Carregando…</div></div>
       <button class="cta sec" id="btnRank" style="padding:12px 18px;font-size:15px">Ver ranking completo</button>
     </div>
@@ -2106,7 +2111,7 @@ function telaModulo(m){
   $("#mVolta").onclick = telaInicio;
   $("#btnAula").onclick = () => telaAula(0);
   $("#btnJogar").onclick = iniciar;
-  $("#btnRank").onclick = telaRanking;
+  $("#btnRank").onclick = telaRankingGeral;
   miniRank("#miniRank",3);
 }
 
@@ -2176,12 +2181,13 @@ function pergunta(){
     if(r<=0){ clearInterval(estado.timer); responder(false,{tempo:true}); } },100);
 }
 
+const PTS_ACERTO = 100; // cada acerto vale o mesmo para todos (10/10 = 1.000 pts)
 function responder(ok, info){
   if (estado.travado) return; estado.travado=true; clearInterval(estado.timer);
   const p = estado.mod.perguntas[estado.ordem[estado.i]];
   const resta = Math.max(0,(estado.fim-performance.now())/1000);
   let ganho = 0;
-  if (ok){ estado.seq++; ganho = 100 + Math.round(resta/TEMPO*50) + (estado.seq>=3?20:0); estado.pontos+=ganho; estado.acertos++; }
+  if (ok){ estado.seq++; ganho = PTS_ACERTO; estado.pontos+=ganho; estado.acertos++; }
   else estado.seq=0;
   estado.resp.push({ok, q:p.q, k:estado.ordem[estado.i]});
   if (p.tipo==="digitos"){
@@ -2252,10 +2258,10 @@ function resultado(){
     </div>
     <div class="status" id="status">Registrando sua nota…</div>
     <div class="revisao">${estado.resp.map((r,k)=>`<div><i class="${r.ok?"s":"n"}">${r.ok?"✓":"✕"}</i><span>${k+1}. ${esc(r.q)}</span></div>`).join("")}</div>
-    <div class="cartao" id="rankFim" style="display:grid;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="kicker" style="color:var(--ambar2)">Ranking</div><span class="chip meu" style="letter-spacing:.04em;text-transform:none"></span></div><div class="rank"><div class="vazio">Atualizando…</div></div></div>
+    <div class="cartao" id="rankFim" style="display:grid;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="kicker" style="color:var(--ambar2)">Ranking geral</div><span class="chip meu" style="letter-spacing:.04em;text-transform:none"></span></div><div class="rank"><div class="vazio">Atualizando…</div></div></div>
     <div class="acoes"><button class="cta" id="btnDe">Jogar de novo</button><button class="cta sec" id="btnRk2">Ver ranking completo</button><button class="cta sec" id="btnAu">Rever a aula</button><button class="cta sec" id="btnIn">Voltar ao módulo</button><button class="cta sec" id="btnNv">Ver os níveis</button></div>
   </section>`;
-  $("#btnDe").onclick=iniciar; $("#btnRk2").onclick=telaRanking; $("#btnIn").onclick=()=>telaModulo(m); $("#btnNv").onclick=telaInicio; $("#btnAu").onclick=()=>telaAula(0);
+  $("#btnDe").onclick=iniciar; $("#btnRk2").onclick=telaRankingGeral; $("#btnIn").onclick=()=>telaModulo(m); $("#btnNv").onclick=telaInicio; $("#btnAu").onclick=()=>telaAula(0);
   scrollTo({top:0});
   if (perf){ Som.fanfarra(); festa(220,.3); setTimeout(()=>festa(160,.5),500); } else if (a>=NOTA_MIN) festa(80,.3);
   if (novaEstrela){
@@ -2507,16 +2513,38 @@ function linhasRank(docs, limite){
     <div class="pt">${fmt(d.pontos||0)}<small>pts</small></div></div>`).join("");
 }
 const ordenaRank = docs => docs.sort((x,y)=>(y.acertos||0)-(x.acertos||0) || (y.pontos||0)-(x.pontos||0) || String(x.em).localeCompare(String(y.em)));
+// ---------- ranking geral: soma de todos os módulos, só quem tem conta ----------
+function agregaGeral(perfis, porMod){
+  const mods = modulosProntos(), tot = {};
+  for (const m of mods) for (const d of (porMod[m.id]||[])) {
+    if (!perfis[d.id]) continue;               // registros antigos, sem conta, ficam de fora
+    const t = tot[d.id] || (tot[d.id] = {id:d.id, nome:perfis[d.id].nome||d.nome||"", pontos:0, acertos:0, mods:0, selos:0});
+    t.acertos += d.acertos||0; t.pontos += (d.acertos||0)*PTS_ACERTO; t.mods += 1; if (d.selo) t.selos += 1;
+  }
+  return Object.values(tot).sort((x,y)=>y.pontos-x.pontos || y.mods-x.mods || String(x.nome).localeCompare(String(y.nome)));
+}
+function linhasGeral(lista, limite){
+  const n = modulosProntos().length, l = lista.slice(0, limite||lista.length);
+  if (!l.length) return '<div class="vazio">Ninguém pontuou ainda. Seja o primeiro do ranking!</div>';
+  return l.map((d,k)=>`<div class="r ${d.id===eu?"eu":""}" style="animation-delay:${Math.min(k,12)*.04}s"><div class="pos">${k+1}</div>
+    <div class="nm">${esc(d.nome||"Vendedor")}${d.selos?`<span class="sl">${d.selos} ${d.selos>1?"SELOS":"SELO"}</span>`:""}<small>${d.mods} de ${n} módulos · ${d.acertos} acertos${d.id===eu?" · você":""}</small></div>
+    <div class="pt">${fmt(d.pontos)}<small>pts</small></div></div>`).join("");
+}
+async function listaGeral(){
+  const mods = modulosProntos();
+  const [ps, ...snaps] = await Promise.all([db.collection("perfis").get(), ...mods.map(m=>db.collection(m.col.ranking).get())]);
+  const perfis = {}; ps.docs.forEach(d=>perfis[d.id]=d.data());
+  const porMod = {}; mods.forEach((m,k)=>porMod[m.id]=snaps[k].docs.map(d=>({id:d.id, ...d.data()})));
+  return agregaGeral(perfis, porMod);
+}
 async function miniRank(alvo, limite=3){
   const el=$(alvo); if(!el||!db) { if(el) el.hidden=true; return; }
-  try{ const s=await db.collection(estado.mod.col.ranking).get(); const docs=ordenaRank(s.docs.map(d=>({id:d.id,...d.data()})));
-    const box=$(alvo); if(!box) return;
-    box.querySelector(".rank").innerHTML = linhasRank(docs, limite);
-    const pos = docs.findIndex(d=>d.id===eu);
-    const info = box.querySelector(".meu"); if(info) info.textContent = pos>=0 ? `Sua posição: ${pos+1}º de ${docs.length}` : (docs.length?`${docs.length} no ranking`:"");
+  try{ const lista = await listaGeral(); const box=$(alvo); if(!box) return;
+    box.querySelector(".rank").innerHTML = linhasGeral(lista, limite);
+    const pos = lista.findIndex(d=>d.id===eu);
+    const info = box.querySelector(".meu"); if(info) info.textContent = pos>=0 ? `Você: ${pos+1}º de ${lista.length}` : (lista.length?`${lista.length} no ranking`:"");
   }catch(e){ const b=$(alvo); if(b) b.hidden=true; }
 }
-// ---------- ranking geral (soma de todos os módulos) ----------
 function telaRankingGeral(){
   estado.tela="rankgeral"; pararAoVivo();
   const mods = modulosProntos();
@@ -2524,30 +2552,21 @@ function telaRankingGeral(){
     <button class="btn-link voltar" id="rgVolta">← Níveis</button>
     <div class="kicker">Ranking geral · todos os módulos</div>
     <h1 style="font-size:clamp(34px,9vw,48px)">Quem lidera <b class="grad-ambar">a Academia.</b></h1>
-    <p class="lead">Soma dos pontos da melhor jogada de cada um em todos os ${mods.length} módulos. No empate, vence quem tem mais módulos feitos.</p>
+    <p class="lead">Cada acerto vale ${PTS_ACERTO} pontos, igual para todos. Soma a melhor jogada de cada um nos ${mods.length} módulos. No empate, vence quem fez mais módulos.</p>
     <div class="cartao" id="rgEu" hidden></div>
     <div class="rank" id="rgLista"><div class="vazio">Carregando o ranking…</div></div>
   </section>`;
   $("#rgVolta").onclick = telaInicio;
   if (!db){ $("#rgLista").innerHTML='<div class="vazio">Ranking indisponível no momento. Recarregue a página.</div>'; return; }
-  const porMod = {};
+  const porMod = {}; let perfis = {};
   const desenha = () => {
-    const tot = {};
-    for (const m of mods) for (const d of (porMod[m.id]||[])) {
-      const t = tot[d.id] || (tot[d.id] = {id:d.id, nome:"", em:"", pontos:0, acertos:0, mods:0, selos:0});
-      t.pontos += d.pontos||0; t.acertos += d.acertos||0; t.mods += 1; if (d.selo) t.selos += 1;
-      if (d.nome && String(d.em||"") >= t.em) { t.nome = d.nome; t.em = String(d.em||""); }
-    }
-    const lista = Object.values(tot).sort((x,y)=>y.pontos-x.pontos || y.mods-x.mods || y.acertos-x.acertos);
-    const el = $("#rgLista"); if (!el) return;
-    el.innerHTML = lista.length ? lista.map((d,k)=>`<div class="r ${d.id===eu?"eu":""}" style="animation-delay:${Math.min(k,12)*.04}s"><div class="pos">${k+1}</div>
-      <div class="nm">${esc(d.nome||"Vendedor")}${d.selos?`<span class="sl">${d.selos} ${d.selos>1?"SELOS":"SELO"}</span>`:""}<small>${d.mods} de ${mods.length} módulos · ${d.acertos} acertos${d.id===eu?" · você":""}</small></div>
-      <div class="pt">${fmt(d.pontos)}<small>pts</small></div></div>`).join("") : '<div class="vazio">Ninguém pontuou ainda. Seja o primeiro do ranking!</div>';
+    const lista = agregaGeral(perfis, porMod), el = $("#rgLista"); if (!el) return;
+    el.innerHTML = linhasGeral(lista);
     const pos = lista.findIndex(d=>d.id===eu), box = $("#rgEu");
     if (box){ if (pos>=0){ const d=lista[pos]; box.hidden=false; box.innerHTML = `<div class="jogador"><div class="avatar">${pos+1}º</div><div class="info"><div class="nome">Sua posição: ${pos+1}º de ${lista.length}</div><div class="sub">${fmt(d.pontos)} pts · ${d.mods} de ${mods.length} módulos</div></div></div>`; } else box.hidden=true; }
   };
-  const offs = mods.map(m => db.collection(m.col.ranking).onSnapshot(snap => { porMod[m.id] = snap.docs.map(d=>({id:d.id, ...d.data()})); desenha(); },
-    () => { porMod[m.id] = []; desenha(); }));
+  const offs = [db.collection("perfis").onSnapshot(snap=>{ perfis={}; snap.docs.forEach(d=>perfis[d.id]=d.data()); desenha(); }, ()=>{})]
+    .concat(mods.map(m => db.collection(m.col.ranking).onSnapshot(snap => { porMod[m.id] = snap.docs.map(d=>({id:d.id, ...d.data()})); desenha(); }, () => { porMod[m.id] = []; desenha(); })));
   pararRank = () => offs.forEach(f=>{ try{f();}catch(e){} });
 }
 function telaRanking(){
@@ -2596,11 +2615,12 @@ async function telaPainel(){
     const docs = snap.docs.map(d=>({id:d.id, ...d.data()}));
     if (!docs.length) return;
     let perfis = {}; try{ perfis = await user.profiles(docs.map(d=>d.id)); }catch(e){}
+    for (let k=docs.length-1;k>=0;k--) if (!perfis[docs[k].id]) docs.splice(k,1);
     docs.sort((x,y)=>(y.melhor?.acertos||0)-(x.melhor?.acertos||0) || (y.melhor?.pontos||0)-(x.melhor?.pontos||0));
     painelErros(m, docs);
     const tb=$("#linhas"); if(!tb) return;
     tb.innerHTML = docs.map(d=>{ const nome=(perfis[d.id]&&perfis[d.id].name)||d.apelido||"Vendedor"; const u=d.ultima?.em?new Date(d.ultima.em):null;
-      return `<tr><td>${esc(nome)}</td><td>${d.aulaEm?"✓":"—"}</td><td><strong>${d.melhor?.acertos??0}/${N}</strong></td><td>${fmt(d.melhor?.pontos||0)}</td><td>${d.tentativas||0}</td>
+      return `<tr><td>${esc(nome)}</td><td>${d.aulaEm?"✓":"—"}</td><td><strong>${d.melhor?.acertos??0}/${N}</strong></td><td>${fmt((d.melhor?.acertos||0)*PTS_ACERTO)}</td><td>${d.tentativas||0}</td>
       <td>${d.gabaritou?'<span class="tag">SELO</span>':'<span style="color:var(--faint)">—</span>'}</td><td>${(d.melhor?.acertos||0)>=NOTA_MIN?'<span style="color:var(--teal)">✓</span>':'<span style="color:var(--faint)">—</span>'}</td>
       <td>${u?u.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+u.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):""}</td></tr>`; }).join("");
   }, ()=>{ const tb=$("#linhas"); if(tb) tb.innerHTML='<tr><td colspan="8" class="vazio">Não deu para carregar as notas agora. Recarregue a página.</td></tr>'; });
