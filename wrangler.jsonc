@@ -1,0 +1,6 @@
+{
+  // Publica a pasta public/ como site estático no Worker "academia" (Cloudflare)
+  "name": "academia",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public" }
+}
