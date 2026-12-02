@@ -10,3 +10,6 @@ Treinamento gamificado do time comercial da Tramontana Consórcios.
 - `public/gestor/`: atalho para abrir com o painel do gestor
 - `wrangler.jsonc`: configuração do Cloudflare
 - `firestore.rules`: regras de segurança do Firestore (colar em Firestore → Regras)
+
+## Publicação
+Cada push na branch `main` publica automaticamente no Cloudflare.
