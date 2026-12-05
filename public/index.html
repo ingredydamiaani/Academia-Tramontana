@@ -479,22 +479,24 @@ const GESTORES = ["ingredydamiani@gmail.com"];
 const PERGUNTAS = [
   {q:"O que significa ser contemplado no consórcio?", ops:["Receber a carta de crédito para usar","Pagar a última parcela","Entrar num grupo novo","Ganhar desconto na parcela"], c:0,
    ex:"Contemplado é quem recebe a carta de crédito para comprar, construir, reformar ou quitar um financiamento."},
-  {q:"Quais são as duas formas de ser contemplado?", ops:["Sorteio e lance","Sorteio e indicação","Ordem de chegada e lance","Mega-Sena e sorteio interno"], c:0,
-   ex:"Todo mês, na assembleia, tem contemplação por sorteio e por lance."},
+  {q:"Quais são as duas formas de ser contemplado no consórcio tradicional?", ops:["Sorteio e lance livre","Sorteio e indicação","Ordem de chegada e lance livre","Sorteio e lance fidelidade"], c:0,
+   ex:"No consórcio tradicional, todo mês, na assembleia, tem contemplação por sorteio e por lance livre."},
+  {q:"Quais formas de contemplação são diferentes entre a HS e a Embracon?", ops:["Lance fixo e lance fidelidade","Sorteio e lance livre","Sorteio e lance embutido","Lance livre e lance embutido"], c:0,
+   ex:"Sorteio e lance livre existem nas duas. O fixo muda: na HS é em parcelas, na Embracon é 25% ou 50%. E o fidelidade só existe na HS."},
   {q:"Quem concorre ao sorteio do mês?", ops:["Só quem ofertou lance","Quem está ativo e em dia","Quem entrou há mais tempo","Quem tem cota acima de 1.000"], c:1,
    ex:"Concorre o consorciado ativo e em dia com as parcelas (itens 30 e 51 do regulamento)."},
   {q:"Qual resultado a HS usa para o sorteio?", ops:["A Loteria Federal anterior à assembleia","A Mega-Sena da semana","Um sorteio interno da HS","A Loteria Federal do dia seguinte"], c:0,
    ex:"Vale a extração da Loteria Federal imediatamente anterior à data da assembleia (Anexo I, item 1.1).", cena:"bilhete"},
-  {tipo:"digitos", q:"Toque nos 4 números usados primeiro. O 1º prêmio deu 48.735.", digs:"48735", certo:[1,2,3,4],
-   ex:"Usamos o 2º, 3º, 4º e 5º algarismos do 1º prêmio: 8.735 (Anexo I, item 3.4)."},
+  {tipo:"digitos", q:"O 1º prêmio deu 48.735. Toque nos 4 números válidos para o sorteio.", digs:"48735", certo:[1,2,3,4],
+   ex:"Valem os 4 últimos números do 1º prêmio: 8.735 (2º, 3º, 4º e 5º algarismos)."},
   {q:"Grupo de 2.000 cotas. O número sorteado foi 6.512. Qual cota é contemplada?", ops:["4.512","512","1.512","6.512"], c:1,
    ex:"6.512 − 2.000 − 2.000 − 2.000 = 512. Cada cota concorre com ela mesma + 2.000, + 4.000 e assim por diante.", cena:"grupo", g:{np:2000,n:6512}},
   {q:"Grupo de 1.500 cotas. O número sorteado foi 8.192. Qual cota é contemplada?", ops:["2.192","692","1.192","192"], c:1,
    ex:"8.192 − 1.500 × 5 = 692. Tiramos o total de cotas até o número caber no grupo.", cena:"grupo", g:{np:1500,n:8192}},
-  {q:"A cota sorteada já foi contemplada. Qual é o próximo número?", ops:["Os 4 primeiros números do 1º prêmio","Os 4 últimos do 5º prêmio","A cota seguinte na lista","O sorteio é refeito"], c:0,
-   ex:"Depois dos 4 últimos, vêm os 4 primeiros do mesmo prêmio. Depois, o 2º prêmio, até o 5º (Anexo I, item 3.6)."},
-  {q:"O 1º prêmio deu 48.735. Quais são os 4 primeiros números?", ops:["8.735","4.873","487","48.73"], c:1,
-   ex:"1º, 2º, 3º e 4º algarismos: 4.873. Esse é o segundo número da apuração."},
+  {q:"A cota sorteada já foi contemplada. Qual é o próximo número?", ops:["Os 4 últimos números do 2º prêmio","Os 4 primeiros números do 1º prêmio","A cota seguinte na lista","Os 4 últimos números do 5º prêmio"], c:0,
+   ex:"Vai para o 2º prêmio da Loteria Federal, com a mesma regra de corte: os 4 últimos números. Se também não puder, segue para o 3º, até o 5º prêmio."},
+  {q:"A cota do 1º prêmio não pôde ser contemplada. O 2º prêmio deu 12.904. Qual número vale agora?", ops:["2.904","1.290","12.904","904"], c:0,
+   ex:"Mesma regra de corte do 1º prêmio: os 4 últimos números. 12.904 vira 2.904."},
   {q:"O cliente foi contemplado. O que acontece depois?", ops:["Envia documentos, passa pela análise e a carta é liberada","Recebe o valor em dinheiro na hora","Precisa dar um lance para liberar","Sai do grupo e para de pagar"], c:0,
    ex:"A administradora avisa, o cliente envia os documentos, passa pela análise de crédito e a carta é liberada para o objetivo dele."}
 ];
@@ -1677,11 +1679,11 @@ const GLOS = [
   ["Cota","A participação de cada cliente no grupo. Cada cota tem um número."],
   ["Carta de crédito","O valor que o cliente recebe para usar quando é contemplado."],
   ["Assembleia","O encontro mensal em que acontecem o sorteio e a apuração dos lances."],
-  ["Contemplação","O momento em que a cota ganha o direito de usar a carta de crédito."],
+  ["Contemplação","O momento em que o consorciado ganha o direito de usar a carta de crédito."],
   ["Fundo comum","O dinheiro das parcelas que forma o caixa do grupo para pagar as cartas."],
-  ["Fundo de reserva","A proteção do grupo: cobre falta de caixa, inadimplência e cobranças. Na HS, 1%."],
-  ["Taxa de administração","A remuneração da administradora por administrar o grupo. Na HS, 22%."],
-  ["Prazo","O número de meses do plano. Na HS, imóvel vai de 180 a 220 meses."],
+  ["Fundo de reserva","A proteção do grupo: cobre falta de caixa, inadimplência e cobranças. HS 1%; Embracon 2%."],
+  ["Taxa de administração","A remuneração da administradora por administrar o grupo. HS 22%; Embracon 26 a 28%, conforme o prazo."],
+  ["Prazo","O número de meses do plano. No imóvel: HS 180, 200 ou 220 meses; Embracon 200, 220 ou 240."],
   ["Parcela integral","Valor total com taxas dividido pelo prazo. É a parcela cheia."],
   ["Meia parcela","Metade da parcela integral, paga até a contemplação. Criada pela HS."],
   ["Saldo devedor","Quanto ainda falta pagar do plano."],
@@ -1709,12 +1711,12 @@ const PERGUNTAS_GLOS = [
    ex:"Carta de R$ 500 mil com 30% de embutido: o crédito líquido é R$ 350 mil. É sobre ele que a recompra paga os 22%."},
   {q:"O que é a meia parcela?", ops:["Metade da parcela integral, paga até a contemplação","A parcela com 50% de desconto para sempre","A parcela do fundo de reserva","A parcela de quem atrasou"], c:0,
    ex:"Até contemplar, o cliente paga metade da parcela integral. A HS criou essa modalidade."},
-  {q:"O que é a contemplação?", ops:["O momento em que a cota ganha o direito de usar a carta","O pagamento da última parcela","A assinatura do contrato","O reajuste anual"], c:0,
+  {q:"O que é a contemplação?", ops:["O momento em que o consorciado ganha o direito de usar a carta","O pagamento da última parcela","A assinatura do contrato","O reajuste anual"], c:0,
    ex:"Contemplado é quem ganha o direito de usar a carta de crédito, por sorteio ou por lance."},
   {q:"O que é o reajuste?", ops:["A correção anual do valor da carta e da parcela","Uma multa por atraso","Os juros do consórcio","A taxa de administração"], c:0,
    ex:"Todo ano a carta e a parcela são corrigidas pelo índice definido no grupo. Assim a carta não perde poder de compra."},
   {q:"Qual a diferença entre taxa de administração e fundo de reserva?", ops:["A taxa remunera a administradora; o fundo de reserva protege o grupo","São a mesma coisa","A taxa protege o grupo; o fundo paga a corretora","O fundo de reserva são os juros"], c:0,
-   ex:"Taxa de administração (22% na HS) é a remuneração da administradora. Fundo de reserva (1% na HS) é a proteção do próprio grupo."},
+   ex:"Taxa de administração é a remuneração da administradora (HS 22%; Embracon 26 a 28%). Fundo de reserva é a proteção do próprio grupo (HS 1%; Embracon 2%)."},
   {q:"Qual lei regula o consórcio no Brasil?", ops:["Lei 11.795/2008, com fiscalização do Banco Central","Lei do Inquilinato","Código Civil apenas, sem fiscalização","Não existe lei para consórcio"], c:0,
    ex:"A Lei 11.795, de 8 de outubro de 2008, regula o sistema de consórcios. O Banco Central normatiza e fiscaliza as administradoras."},
   {q:"Para que o cliente pode usar a carta de crédito?", ops:["Imóvel novo ou usado, terreno e construção, reforma, quitação de financiamento, capital de giro e automóveis","Só para comprar a casa própria","Só para comprar carro zero","Só para investir"], c:0,
@@ -1726,7 +1728,7 @@ const AULA_GLOS = [
   () => `<div class="kicker">Aula · Vocabulário</div>
     <h2 class="tit">Glossário do <b class="grad-teal">consórcio.</b></h2>
     <p class="lead">Antes de explicar sorteio, lance e cálculo, você precisa falar a língua do consórcio com segurança. São ${GLOS.length} palavras que aparecem em toda ligação.</p>
-    <div class="ordem10">${["Grupo","Cota","Carta","Assembleia"].map(n=>`<div><b>${n}</b></div>`).join("")}</div>`,
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${GLOS.map(([n],k)=>`<span style="padding:6px 11px;border-radius:999px;background:var(--glass);border:1px solid var(--linha);font-size:13px;font-weight:600;animation:entra .4s ${.15+k*.04}s both">${n}</span>`).join("")}</div>`,
   () => `<div class="kicker">Antes de tudo</div>
     <h2 class="tit">Para que serve o <b class="grad-ambar">consórcio?</b></h2>
     <p class="lead">Uma aquisição planejada, sem juros. A carta de crédito serve para muito mais do que comprar a casa própria:</p>
@@ -2442,9 +2444,13 @@ const AULA = [
     <p class="lead">É a hora em que o cliente recebe a <b style="color:var(--ambar2)">carta de crédito</b> para usar no objetivo dele.</p>
     <div class="lista"><div><i class="p" style="background:var(--teal)"></i>Comprar imóvel</div><div><i class="p" style="background:var(--ambar)"></i>Construir ou reformar</div><div><i class="p" style="background:var(--coral)"></i>Quitar financiamento</div></div>`,
   () => `<div class="kicker">Todo mês tem assembleia</div>
-    <h2 class="tit">São <b>duas formas</b> de ser contemplado.</h2>
+    <h2 class="tit">As formas de ser <b class="grad-roxo">contemplado.</b></h2>
+    <p class="lead" style="margin-bottom:8px">No consórcio tradicional são <b style="color:#fff">duas</b>:</p>
     <div class="duo"><div><span class="tg" style="background:linear-gradient(90deg,var(--teal),var(--roxo))">SORTE</span><strong>Sorteio</strong><p>Concorre todo consorciado ativo e em dia, sem pagar nada a mais.</p></div>
-    <div><span class="tg" style="background:linear-gradient(90deg,var(--roxo),var(--roxo2))">ESTRATÉGIA</span><strong>Lance</strong><p>O cliente oferece adiantar parcelas para sair na frente.</p></div></div>
+    <div><span class="tg" style="background:linear-gradient(90deg,var(--roxo),var(--roxo2))">ESTRATÉGIA</span><strong>Lance livre</strong><p>O cliente oferece adiantar parcelas. Vence quem ofertar mais.</p></div></div>
+    <p class="lead" style="margin:14px 0 8px">E duas modalidades que <b style="color:#fff">mudam de uma administradora para outra</b>:</p>
+    <div class="duo"><div><span class="tg" style="background:linear-gradient(90deg,var(--ambar),var(--coral))">FIXO</span><strong>Lance fixo</strong><p>Todos ofertam o mesmo valor e quem contempla é a cota mais próxima da sorteada. Na HS é em parcelas; na Embracon, 25% ou 50%.</p></div>
+    <div><span class="tg" style="background:linear-gradient(90deg,var(--ambar),var(--teal))">FIDELIDADE</span><strong>Lance fidelidade</strong><p>Fixos menores para quem paga em dia há 6, 12, 18 ou 24 meses. Só na HS.</p></div></div>
     <p class="dica">Nesta aula, vamos destrinchar o <b style="color:#fff">sorteio</b>.</p>`,
   () => `<div class="kicker">De onde vem o número</div>
     <h2 class="tit">Quem decide é a <b class="grad-teal">Loteria Federal.</b></h2>
@@ -2476,17 +2482,17 @@ const AULA = [
     <div class="lista"><div><i class="p" style="background:var(--coral)"></i>Está com parcela em atraso</div><div><i class="p" style="background:var(--teal)"></i>Já foi contemplada antes</div></div>
     <p class="dica">Aí a regra segue para o próximo número, no passo 3.</p>`,
   () => `<span class="passo-tag">PASSO 3</span>
-    <h2 class="tit">Voltamos ao 1º prêmio e usamos os <b class="grad-ambar">4 primeiros.</b></h2>
-    ${tiles("48735",[0,1,2,3],"ambar",.3)}
-    <div class="cena">${contas([["4.873","2.000","2.873"],["2.873","2.000","873"]],1.4)}</div>
-    <p class="dica" style="animation-delay:2.6s">Também não pode? Descemos para o 2º prêmio e repetimos, até o 5º. São 10 números no total:</p>
-    <div class="ordem10">${[["1º","8.735 · 4.873"],["2º","2.904 · 1.290"],["3º","3.551 · 6.355"],["4º","9.218 · 0.921"],["5º","5.402 · 7.540"]].map(([a,b])=>`<div>${a} prêmio<br><b>${b}</b></div>`).join("")}</div>`,
+    <h2 class="tit">Vamos para o <b class="grad-ambar">2º prêmio</b>, com a mesma regra.</h2>
+    ${tiles("12904",[1,2,3,4],"ambar",.3)}
+    <div class="cena">${contas([["2.904","2.000","904"]],1.4)}</div>
+    <p class="dica" style="animation-delay:2.2s">Também não pode? Seguimos para o 3º prêmio e repetimos, até o 5º. Sempre os 4 últimos números. São 5 números no total:</p>
+    <div class="ordem10">${[["1º","8.735"],["2º","2.904"],["3º","3.551"],["4º","9.218"],["5º","5.402"]].map(([a,b])=>`<div>${a} prêmio<br><b>${b}</b></div>`).join("")}</div>`,
   () => `<div class="kicker">Resumindo</div>
     <h2 class="tit">O sorteio em <b class="grad-teal">3 passos.</b></h2>
     <div class="revisao">
       <div><i class="s">1</i><span><b>4 últimos números</b> do 1º prêmio da Loteria Federal</span></div>
       <div><i class="s">2</i><span><b>Ajusta ao tamanho do grupo</b>, tirando o total de cotas até caber</span></div>
-      <div><i class="s">3</i><span><b>Cota não pode?</b> 4 primeiros números, depois 2º ao 5º prêmio</span></div>
+      <div><i class="s">3</i><span><b>Cota não pode?</b> Mesma regra no 2º prêmio, depois 3º, 4º e 5º</span></div>
     </div>
     <div class="kicker" style="margin-top:6px">E depois de contemplado?</div>
     <div class="revisao">
@@ -2568,7 +2574,7 @@ const NIVEIS = [
      tituloHTML:'Contemplação por <b class="grad-roxo">sorteio.</b>',
      lead:"Primeiro você aprende como funciona a contemplação por sorteio. Depois encara o desafio de 10 perguntas.",
      aulaInfo:"11 telas · exemplos animados e simulador",
-     perguntas:PERGUNTAS, aula:AULA, ordem:()=>[0,1,2,3, ...embaralha([4,5,6,7,8]), 9],
+     perguntas:PERGUNTAS, aula:AULA, ordem:()=>[0,1,2,3,4, ...embaralha([5,6,7,8,9]).slice(0,4), 10], campoQ:"porQ2",
      col:{notas:"notas", ranking:"ranking"}, aulaKey:"ms_aula"},
     {id:"lance", pronto:true, titulo:"Contemplação por lance", resumo:"Fixo, fidelidade, livre, embutido e retido",
      tituloHTML:'Contemplação por <b class="grad-ambar">lance.</b>',
